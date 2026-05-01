@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataPeople HR Analytics — Know Your People. Keep Them.</title>
+  <meta name="description" content="DataPeople gives HR teams real-time dashboards, burnout signals, and churn predictions — so you solve people problems before they become business problems." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --bg-base:        #FFF0F5;
+      --bg-surface:     #FFE4F0;
+      --bg-card:        #FFFFFF;
+      --bg-card-hover:  #FFF0F5;
+
+      --accent:         #FF69B4;
+      --accent-dim:     #FF1493;
+      --accent-glow:    rgba(255, 105, 180, 0.15);
+      --accent-glow-lg: rgba(255, 105, 180, 0.06);
+
+      --blue:           #FFB6C1;
+      --blue-dim:       #FF69B4;
+      --purple:         #FF69B4;
+      --rose:           #FF1493;
+
+      --text-primary:   #4A4A4A;
+      --text-secondary: #8B5E7A;
+      --text-muted:     #C4A0B5;
+      --text-accent:    #FF1493;
+
+      --border:         rgba(255, 105, 180, 0.15);
+      --border-accent:  rgba(255, 105, 180, 0.35);
+
+      --radius-sm:  0.75rem;
+      --radius-md:  1rem;
+      --radius-lg:  1.25rem;
+      --radius-xl:  1.5rem;
+
+      --shadow-card: 0 8px 32px rgba(255, 105, 180, 0.15);
+      --shadow-glow: 0 16px 48px rgba(255, 105, 180, 0.25);
+
+      --transition: 0.3s ease;
+      --transition-slow: 0.45s ease;
+
+      --font-sans: 'Nunito', system-ui, sans-serif;
+      --font-heading: 'Comfortaa', system-ui, sans-serif;
+
+      --max-w: 72rem;
+      --pad-x: clamp(1.25rem, 5vw, 3rem);
+    }
+
+    /* ─── RESET ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea {
+      font: inherit;
+      border: none;
+      outline: none;
+      background: none;
+    }
+
+    /* ─── UTILITY ────────────────────────────────────────────── */
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: var(--pad-x);
+    }
+    .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: var(--font-sans);
+    }
+    .label::before {
+      content: '';
+      display: block;
+      width: 1.5rem;
+      height: 1px;
+      background: var(--accent);
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* ─── REVEAL ANIMATION ───────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(2rem);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ─── NAV ────────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1rem var(--pad-x);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background var(--transition), backdrop-filter var(--transition), border-color var(--transition);
+      border-bottom: 1px solid transparent;
+    }
+    .nav.scrolled {
+      background: rgba(255, 240, 245, 0.92);
+      backdrop-filter: blur(20px);
+      border-color: var(--border);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-weight: 700;
+      font-size: 1.0625rem;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      font-family: var(--font-heading);
+    }
+    .nav-logo-icon {
+      width: 2rem;
+      height: 2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-logo-icon svg { width: 1.125rem; height: 1.125rem; }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1.125rem;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.875rem;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition), box-shadow var(--transition);
+    }
+    .nav-cta:hover {
+      background: var(--accent-dim);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* ─── HERO ───────────────────────────────────────────────── */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding-top: 6rem;
+      padding-bottom: 5rem;
+      overflow: hidden;
+    }
+
+    /* Grid background */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 4rem 4rem;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Radial glow blobs */
+    .hero-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .hero-blob-1 {
+      width: 36rem;
+      height: 36rem;
+      background: rgba(255, 105, 180, 0.12);
+      top: -8rem;
+      right: -8rem;
+    }
+    .hero-blob-2 {
+      width: 28rem;
+      height: 28rem;
+      background: rgba(255, 182, 193, 0.1);
+      bottom: 0;
+      left: -6rem;
+    }
+
+    .hero-inner {
+      position: relative;
+      display: grid;
+      gap: 3.5rem;
+      align-items: center;
+    }
+    @media (min-width: 64rem) {
+      .hero-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+      }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3125rem 0.875rem 0.3125rem 0.5rem;
+      border: 1px solid var(--border-accent);
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-accent);
+      background: var(--accent-glow);
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.75); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+      font-weight: 700;
+      font-family: var(--font-heading);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+    .hero-title span {
+      background: linear-gradient(95deg, var(--accent) 10%, var(--accent-dim) 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.1875rem);
+      color: var(--text-secondary);
+      max-width: 36rem;
+      line-height: 1.7;
+      margin-bottom: 2.25rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.875rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8125rem 1.875rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      border-radius: var(--radius-sm);
+      transition: box-shadow var(--transition), transform var(--transition);
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8125rem 1.5rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      transition: color var(--transition), border-color var(--transition), background var(--transition);
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      border-color: rgba(255, 105, 180, 0.35);
+      background: rgba(255, 105, 180, 0.06);
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .hero-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+    }
+    .hero-meta-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-meta-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .hero-meta-sep {
+      width: 1px;
+      height: 2rem;
+      background: var(--border);
+    }
+
+    /* ─── DASHBOARD MOCKUP ───────────────────────────────────── */
+    .dashboard-mockup {
+      position: relative;
+    }
+    .mockup-window {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card), 0 0 60px rgba(255, 105, 180, 0.06);
+      transition: box-shadow var(--transition-slow);
+    }
+    .mockup-window:hover {
+      box-shadow: var(--shadow-card), 0 0 80px rgba(255, 105, 180, 0.14);
+    }
+    .mockup-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4375rem;
+      padding: 0.75rem 1rem;
+      background: rgba(255, 105, 180, 0.04);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-dot {
+      width: 0.625rem;
+      height: 0.625rem;
+      border-radius: 50%;
+    }
+    .mockup-dot-r { background: #ff5f57; }
+    .mockup-dot-y { background: #febc2e; }
+    .mockup-dot-g { background: #28c840; }
+
+    .mockup-body {
+      padding: 1.25rem;
+      display: grid;
+      gap: 0.875rem;
+    }
+
+    .mockup-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.625rem;
+    }
+    .mockup-kpi {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+    }
+    .mockup-kpi-label {
+      font-size: 0.625rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+    .mockup-kpi-val {
+      font-size: 1.125rem;
+      font-weight: 700;
+      font-family: var(--font-heading);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+    .mockup-kpi-val.green { color: var(--accent); }
+    .mockup-kpi-val.red   { color: var(--rose); }
+    .mockup-kpi-val.blue  { color: #e75480; }
+    .mockup-kpi-delta {
+      font-size: 0.6rem;
+      margin-top: 0.125rem;
+    }
+    .mockup-kpi-delta.up   { color: var(--accent); }
+    .mockup-kpi-delta.down { color: var(--rose); }
+
+    /* Chart row */
+    .mockup-chart-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 0.625rem;
+    }
+    .mockup-chart-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.875rem;
+    }
+    .mockup-chart-title {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+    }
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.3125rem;
+      height: 3.5rem;
+    }
+    .bar {
+      flex: 1;
+      border-radius: 0.25rem 0.25rem 0 0;
+      background: linear-gradient(to top, var(--accent), var(--accent-dim));
+      opacity: 0.7;
+      transition: opacity var(--transition);
+    }
+    .bar:hover { opacity: 1; }
+    .bar.accent { background: var(--accent); opacity: 0.9; }
+    .bar.muted  { opacity: 0.3; }
+
+    /* Risk gauge */
+    .risk-gauge {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .risk-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .risk-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .risk-dot.high   { background: var(--rose); }
+    .risk-dot.med    { background: #f59e0b; }
+    .risk-dot.low    { background: var(--accent); }
+    .risk-label {
+      font-size: 0.625rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .risk-bar-wrap {
+      flex: 2;
+      background: rgba(255, 105, 180, 0.1);
+      border-radius: 999px;
+      height: 0.3125rem;
+      overflow: hidden;
+    }
+    .risk-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .risk-bar-fill.high { background: var(--rose); width: 72%; }
+    .risk-bar-fill.med  { background: #f59e0b; width: 45%; }
+    .risk-bar-fill.low  { background: var(--accent); width: 18%; }
+
+    /* Alert row */
+    .mockup-alert {
+      background: rgba(255, 20, 147, 0.06);
+      border: 1px solid rgba(255, 20, 147, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 0.625rem 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-size: 0.6875rem;
+      color: var(--rose);
+      font-weight: 500;
+    }
+    .mockup-alert svg {
+      width: 0.875rem;
+      height: 0.875rem;
+      flex-shrink: 0;
+    }
+
+    /* Floating badge on mockup */
+    .mockup-float {
+      position: absolute;
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .mockup-float-1 {
+      bottom: -1.5rem;
+      left: -1.5rem;
+    }
+    .mockup-float-2 {
+      top: -1.25rem;
+      right: -1.25rem;
+    }
+    @media (max-width: 40rem) {
+      .mockup-float-1, .mockup-float-2 { display: none; }
+    }
+    .float-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .float-icon-green { background: rgba(255, 105, 180, 0.12); }
+    .float-icon-red   { background: rgba(255, 20, 147, 0.12); }
+    .float-label { color: var(--text-muted); font-size: 0.6875rem; margin-top: 0.125rem; }
+    .float-val   { color: var(--text-primary); font-weight: 700; }
+
+    /* ─── SECTION COMMONS ────────────────────────────────────── */
+    section { padding-block: clamp(4rem, 8vw, 6.5rem); }
+
+    .section-header {
+      text-align: center;
+      max-width: 42rem;
+      margin-inline: auto;
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    }
+    .section-header .label { justify-content: center; margin-bottom: 1rem; }
+    .section-title {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 0.875rem;
+    }
+    .section-sub {
+      font-size: 1.0625rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ─── BENEFITS ───────────────────────────────────────────── */
+    .benefits { background: var(--bg-surface); position: relative; overflow: hidden; }
+    .benefits::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 40rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .benefits-grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 40rem) {
+      .benefits-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 64rem) {
+      .benefits-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .benefit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+      cursor: default;
+    }
+    .benefit-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, var(--accent-glow) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .benefit-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card);
+    }
+    .benefit-card:hover::after { opacity: 1; }
+
+    .benefit-icon {
+      width: 3rem;
+      height: 3rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      position: relative;
+      z-index: 1;
+    }
+    .benefit-icon svg { width: 1.5rem; height: 1.5rem; }
+    .benefit-icon-teal   { background: rgba(255, 105, 180, 0.12); color: var(--accent); }
+    .benefit-icon-blue   { background: rgba(255, 182, 193, 0.2); color: #e75480; }
+    .benefit-icon-purple { background: rgba(255, 105, 180, 0.1); color: var(--accent-dim); }
+    .benefit-icon-rose   { background: rgba(255, 20, 147, 0.1); color: var(--rose); }
+
+    .benefit-title {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      font-family: var(--font-heading);
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 1;
+      letter-spacing: -0.01em;
+    }
+    .benefit-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── TRUST ──────────────────────────────────────────────── */
+    .trust {
+      position: relative;
+      overflow: hidden;
+    }
+    .trust-inner {
+      display: grid;
+      gap: 3rem;
+      align-items: center;
+    }
+    @media (min-width: 64rem) {
+      .trust-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .stat-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+    .stat-value {
+      font-size: clamp(1.875rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      font-family: var(--font-heading);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 0.375rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-value-accent { color: var(--accent); }
+    .stat-value-blue   { color: #e75480; }
+    .stat-value-purple { color: var(--accent-dim); }
+    .stat-value-rose   { color: var(--rose); }
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+    .stat-card-lg {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .stat-card-lg .stat-value { font-size: clamp(2.5rem, 5vw, 3.5rem); }
+
+    .trust-copy .label { margin-bottom: 1rem; }
+    .trust-title {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.125rem;
+    }
+    .trust-body {
+      font-size: 1.0625rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 1.75rem;
+    }
+
+    .logos-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .logo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.3125rem 0.75rem;
+      background: rgba(255, 105, 180, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: color var(--transition), border-color var(--transition), background var(--transition);
+    }
+    .logo-chip:hover {
+      color: var(--text-primary);
+      border-color: rgba(255, 105, 180, 0.35);
+      background: rgba(255, 105, 180, 0.12);
+    }
+
+    /* ─── TESTIMONIAL ────────────────────────────────────────── */
+    .testimonials { background: var(--bg-surface); }
+
+    .testimonial-card {
+      max-width: 52rem;
+      margin-inline: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: clamp(2rem, 5vw, 3.5rem);
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonial-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-dim), transparent);
+    }
+    .testimonial-card::after {
+      content: '"';
+      position: absolute;
+      top: 1rem;
+      right: 2rem;
+      font-size: 8rem;
+      line-height: 1;
+      font-weight: 900;
+      color: rgba(255, 105, 180, 0.08);
+      pointer-events: none;
+      font-family: Georgia, serif;
+    }
+    .testimonial-quote {
+      font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      margin-bottom: 2rem;
+      color: var(--text-primary);
+    }
+    .testimonial-highlight {
+      color: var(--accent);
+    }
+    .testimonial-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .testimonial-avatar {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .testimonial-name {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      margin-bottom: 0.125rem;
+    }
+    .testimonial-role {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+    .testimonial-badge {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.875rem;
+      background: rgba(255, 105, 180, 0.09);
+      border: 1px solid var(--border-accent);
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* ─── CTA / FORM ─────────────────────────────────────────── */
+    #contact {
+      position: relative;
+      overflow: hidden;
+    }
+    #contact::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 50rem;
+      height: 50rem;
+      background: radial-gradient(ellipse at center, rgba(255, 105, 180, 0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .form-card {
+      max-width: 36rem;
+      margin-inline: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: clamp(2rem, 5vw, 3rem);
+      position: relative;
+    }
+    .form-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid transparent;
+      background: linear-gradient(135deg, rgba(255,105,180,0.15), transparent 50%) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .form-title {
+      font-size: 1.625rem;
+      font-weight: 700;
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .form-sub {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.875rem;
+      line-height: 1.6;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      margin-bottom: 1rem;
+    }
+    .form-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.9375rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .form-input:hover:not(:focus) {
+      border-color: rgba(255, 105, 180, 0.35);
+    }
+
+    .form-submit {
+      width: 100%;
+      padding: 0.9375rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: box-shadow var(--transition), transform var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .form-submit:hover {
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-1px);
+    }
+    .form-submit:active { transform: translateY(0); }
+
+    .form-notice {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+    }
+    .form-notice a {
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Form success state */
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 2rem 0;
+    }
+    .form-success-icon {
+      width: 3.5rem;
+      height: 3.5rem;
+      background: rgba(255, 105, 180, 0.12);
+      border: 1px solid var(--border-accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+    }
+    .form-success-icon svg { width: 1.75rem; height: 1.75rem; color: var(--accent); }
+    .form-success-title {
+      font-size: 1.375rem;
+      font-weight: 700;
+      font-family: var(--font-heading);
+      margin-bottom: 0.5rem;
+    }
+    .form-success-sub {
+      color: var(--text-secondary);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────── */
+    footer {
+      padding-block: 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-copy {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .footer-links a {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+    .footer-links a:hover { color: var(--text-secondary); }
+
+    /* ─── INTEGRATIONS ──────────────────────────────────────────── */
+    .integrations {
+      padding-block: clamp(2.5rem, 5vw, 3.5rem);
+      background: var(--bg-base);
+    }
+    .integrations-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      text-align: center;
+    }
+    .integrations-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .integrations-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.625rem;
+    }
+    .integration-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: border-color var(--transition), color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .integration-chip:hover {
+      border-color: var(--border-accent);
+      color: var(--text-primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+    .integration-chip-icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .integrations-note {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── ROI CALCULATOR ─────────────────────────────────────── */
+    .roi-calc {
+      background: var(--bg-base);
+    }
+    .roi-card {
+      max-width: 56rem;
+      margin-inline: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .roi-card::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dim));
+    }
+    .roi-body {
+      padding: clamp(2rem, 5vw, 3rem);
+      display: grid;
+      gap: 2.5rem;
+    }
+    @media (min-width: 56rem) {
+      .roi-body { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    .roi-inputs { display: flex; flex-direction: column; gap: 1.75rem; }
+    .roi-input-group { display: flex; flex-direction: column; gap: 0.625rem; }
+    .roi-input-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .roi-input-value {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      color: var(--accent-dim);
+      font-size: 0.9375rem;
+    }
+    .roi-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 0.375rem;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      outline: none;
+      cursor: pointer;
+    }
+    .roi-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(255, 105, 180, 0.35);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .roi-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 4px 16px rgba(255, 105, 180, 0.5);
+    }
+    .roi-slider::-moz-range-thumb {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      cursor: pointer;
+    }
+    .roi-outputs {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.75rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+    }
+    .roi-output-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+    .roi-output-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .roi-output-item:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .roi-output-label {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+    .roi-output-val {
+      font-family: var(--font-heading);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+    .roi-output-val.highlight { color: var(--accent-dim); }
+    .roi-output-sub {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+    .roi-cta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-top: 0.5rem;
+    }
+
+    /* ─── TESTIMONIAL GRID ───────────────────────────────────── */
+    .testimonial-grid {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 48rem) {
+      .testimonial-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonial-grid .testimonial-card { max-width: none; }
+    }
+
+    /* ─── SECURITY STRIP ─────────────────────────────────────── */
+    .security-strip {
+      padding-block: 2rem;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+    }
+    .security-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem 2rem;
+    }
+    .security-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .security-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.625rem;
+      justify-content: center;
+    }
+    .security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.875rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .security-badge-dot {
+      width: 0.375rem;
+      height: 0.375rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ─── PHOTO PROOF ───────────────────────────────────────────── */
+    .photo-proof { padding-block: clamp(2rem, 5vw, 4rem); }
+    .photo-proof-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .photo-proof-img {
+      width: 100%;
+      max-width: 900px;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-glow);
+      border: 1px solid var(--border);
+      object-fit: cover;
+    }
+    .photo-proof-caption {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 44rem;
+      line-height: 1.6;
+    }
+
+    /* ─── MASCOT ─────────────────────────────────────────────── */
+    .mascot {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 50;
+      width: 120px;
+      height: 120px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 12px rgba(255, 105, 180, 0.3));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── NAV ─────────────────────────────────────────────────── -->
+  <nav class="nav" id="nav" role="banner">
+    <a href="#" class="nav-logo" aria-label="DataPeople home">
+      <div class="nav-logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="10" width="3" height="6" rx="1" fill="white" fill-opacity="0.9"/>
+          <rect x="7" y="6" width="3" height="10" rx="1" fill="white"/>
+          <rect x="12" y="2" width="3" height="14" rx="1" fill="white" fill-opacity="0.7"/>
+        </svg>
+      </div>
+      DataPeople
+    </a>
+    <a href="#contact" class="nav-cta" aria-label="Request a demo">
+      Request Demo
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </nav>
+
+  <!-- ─── HERO ─────────────────────────────────────────────────── -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-blob hero-blob-1" aria-hidden="true"></div>
+    <div class="hero-blob hero-blob-2" aria-hidden="true"></div>
+
+    <div class="container">
+      <div class="hero-inner">
+
+        <!-- Copy -->
+        <div>
+          <div class="hero-badge reveal">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            HR Analytics Platform
+          </div>
+          <h1 class="hero-title" id="hero-heading">DataPeople HR Analytics</h1>
+          <p class="hero-sub">DataPeople turns employee data into live dashboards, burnout signals, and churn predictions — so HR teams solve people problems before they become business problems. Trusted by teams from 50 to 10,000 employees.</p>
+          <div class="hero-actions reveal reveal-delay-3">
+            <a href="#contact" class="btn-primary">
+              Request a Demo
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="#benefits" class="btn-ghost">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25"/>
+                <path d="M6 8.5L8 10.5L10.5 7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              See how it works
+            </a>
+          </div>
+
+          <div class="hero-meta reveal reveal-delay-4" aria-label="Key stats">
+            <div class="hero-meta-item">
+              <span class="hero-meta-value">60+</span>
+              <span class="hero-meta-label">Enterprise clients</span>
+            </div>
+            <div class="hero-meta-sep" aria-hidden="true"></div>
+            <div class="hero-meta-item">
+              <span class="hero-meta-value">40%</span>
+              <span class="hero-meta-label">Avg. turnover reduction</span>
+            </div>
+            <div class="hero-meta-sep" aria-hidden="true"></div>
+            <div class="hero-meta-item">
+              <span class="hero-meta-value">48h</span>
+              <span class="hero-meta-label">Time to first insight</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Mockup -->
+        <div class="dashboard-mockup reveal reveal-delay-2" aria-hidden="true">
+
+          <div class="mockup-float mockup-float-2">
+            <div class="float-icon float-icon-red">🔥</div>
+            <div>
+              <div class="float-val">3 at-risk employees</div>
+              <div class="float-label">Burnout signals detected</div>
+            </div>
+          </div>
+
+          <div class="mockup-window" role="img" aria-label="DataPeople dashboard preview">
+            <div class="mockup-bar">
+              <div class="mockup-dot mockup-dot-r"></div>
+              <div class="mockup-dot mockup-dot-y"></div>
+              <div class="mockup-dot mockup-dot-g"></div>
+            </div>
+            <div class="mockup-body">
+
+              <div class="mockup-kpi-row">
+                <div class="mockup-kpi">
+                  <div class="mockup-kpi-label">Churn Risk</div>
+                  <div class="mockup-kpi-val red">12.4%</div>
+                  <div class="mockup-kpi-delta down">▲ 1.2% vs last mo</div>
+                </div>
+                <div class="mockup-kpi">
+                  <div class="mockup-kpi-label">Retention</div>
+                  <div class="mockup-kpi-val green">87.6%</div>
+                  <div class="mockup-kpi-delta up">▲ 4.1% YoY</div>
+                </div>
+                <div class="mockup-kpi">
+                  <div class="mockup-kpi-label">Eng. Score</div>
+                  <div class="mockup-kpi-val blue">74</div>
+                  <div class="mockup-kpi-delta up">▲ 6pts</div>
+                </div>
+              </div>
+
+              <div class="mockup-chart-row">
+                <div class="mockup-chart-box">
+                  <div class="mockup-chart-title">Turnover trend — 6 months</div>
+                  <div class="bar-chart">
+                    <div class="bar" style="height:60%"></div>
+                    <div class="bar" style="height:75%"></div>
+                    <div class="bar" style="height:55%"></div>
+                    <div class="bar" style="height:80%"></div>
+                    <div class="bar muted" style="height:45%"></div>
+                    <div class="bar accent" style="height:35%"></div>
+                  </div>
+                </div>
+                <div class="mockup-chart-box">
+                  <div class="mockup-chart-title">Risk by dept</div>
+                  <div class="risk-gauge">
+                    <div class="risk-item">
+                      <div class="risk-dot high"></div>
+                      <div class="risk-label">Eng</div>
+                      <div class="risk-bar-wrap"><div class="risk-bar-fill high"></div></div>
+                    </div>
+                    <div class="risk-item">
+                      <div class="risk-dot med"></div>
+                      <div class="risk-label">Sales</div>
+                      <div class="risk-bar-wrap"><div class="risk-bar-fill med"></div></div>
+                    </div>
+                    <div class="risk-item">
+                      <div class="risk-dot low"></div>
+                      <div class="risk-label">Ops</div>
+                      <div class="risk-bar-wrap"><div class="risk-bar-fill low"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mockup-alert">
+                <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M7 1L13 12H1L7 1Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M7 5.5V8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+                  <circle cx="7" cy="10" r="0.5" fill="currentColor"/>
+                </svg>
+                Predicted: 2 voluntary departures in Q1 Engineering — take action now
+              </div>
+
+            </div>
+          </div>
+
+          <div class="mockup-float mockup-float-1">
+            <div class="float-icon float-icon-green">📈</div>
+            <div>
+              <div class="float-val">+40% retention</div>
+              <div class="float-label">Avg. customer result</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── BENEFITS ─────────────────────────────────────────────── -->
+  <section class="benefits features" id="features" aria-labelledby="benefits-heading">
+    <div class="container">
+      <header class="section-header">
+        <div class="label reveal">Why DataPeople</div>
+        <h2 class="section-title reveal reveal-delay-1" id="benefits-heading">Features</h2>
+        <p class="section-sub reveal reveal-delay-2">Four ways DataPeople turns employee data into outcomes HR teams and CFOs both care about.</p>
+      </header>
+
+      <div class="benefits-grid" role="list">
+
+        <article class="benefit-card reveal" role="listitem">
+          <div class="benefit-icon benefit-icon-rose" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <h3 class="benefit-title">Cut the cost of churn</h3>
+          <p class="benefit-desc">Replacing an employee costs 50–200% of their salary. DataPeople predicts who's likely to quit 60–90 days out, giving you time to act — not react.</p>
+        </article>
+
+        <article class="benefit-card reveal reveal-delay-1" role="listitem">
+          <div class="benefit-icon benefit-icon-teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </div>
+          <h3 class="benefit-title">See problems before they happen</h3>
+          <p class="benefit-desc">Burnout, disengagement, team friction — DataPeople surfaces early signals from surveys, performance data, and work patterns before they escalate.</p>
+        </article>
+
+        <article class="benefit-card reveal reveal-delay-2" role="listitem">
+          <div class="benefit-icon benefit-icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 20V10M12 20V4M6 20v-6"/>
+            </svg>
+          </div>
+          <h3 class="benefit-title">Data-driven HR decisions</h3>
+          <p class="benefit-desc">Go from spreadsheets to interactive dashboards. Slice by department, tenure, role, or location — and walk into every board meeting with numbers, not hunches.</p>
+        </article>
+
+        <article class="benefit-card reveal reveal-delay-3" role="listitem">
+          <div class="benefit-icon benefit-icon-purple" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <h3 class="benefit-title">Build cultures people stay for</h3>
+          <p class="benefit-desc">Track engagement trends over time, benchmark against industry peers, and understand what keeps your top performers — not just what makes them leave.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── INTEGRATIONS ────────────────────────────────────────────── -->
+  <section class="integrations" aria-labelledby="integrations-heading">
+    <div class="container">
+      <div class="integrations-inner reveal">
+        <p class="integrations-label" id="integrations-heading">Works with your existing stack</p>
+        <div class="integrations-chips" role="list">
+          <span class="integration-chip" role="listitem"><span class="integration-chip-icon">W</span>Workday</span>
+          <span class="integration-chip" role="listitem"><span class="integration-chip-icon">N</span>NetSuite</span>
+          <span class="integration-chip" role="listitem"><span class="integration-chip-icon">A</span>ADP</span>
+          <span class="integration-chip" role="listitem"><span class="integration-chip-icon">B</span>BambooHR</span>
+          <span class="integration-chip" role="listitem"><span class="integration-chip-icon">G</span>Greenhouse</span>
+          <span class="integration-chip" role="listitem"><span class="integration-chip-icon">L</span>Lever</span>
+          <span class="integration-chip" role="listitem"><span class="integration-chip-icon">R</span>Rippling</span>
+          <span class="integration-chip" role="listitem"><span class="integration-chip-icon">S</span>SuccessFactors</span>
+        </div>
+        <p class="integrations-note">Connect in minutes. No engineering required.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PHOTO PROOF ──────────────────────────────────────────────── -->
+  <section class="photo-proof" aria-label="Team using DataPeople">
+    <div class="container">
+      <div class="photo-proof-inner reveal">
+        <img
+          src="images/team-product.jpg"
+          alt="HR team reviewing DataPeople analytics dashboard together in a bright modern office"
+          class="photo-proof-img"
+          width="1200"
+          loading="lazy"
+        />
+        <p class="photo-proof-caption">HR teams use DataPeople to spot retention risks before they become resignations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TRUST ─────────────────────────────────────────────────── -->
+  <section class="trust" aria-labelledby="trust-heading">
+    <div class="container">
+      <div class="trust-inner">
+
+        <!-- Stats -->
+        <div class="stats-grid reveal" aria-label="Platform statistics">
+          <div class="stat-card stat-card-lg">
+            <div>
+              <div class="stat-value stat-value-accent">60+</div>
+              <div class="stat-label">companies trust DataPeople to keep their best people</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value stat-value-blue">40%</div>
+            <div class="stat-label">average reduction in voluntary turnover</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value stat-value-purple">3.2×</div>
+            <div class="stat-label">return on HR investment in year one</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value stat-value-rose">48h</div>
+            <div class="stat-label">median time from sign-up to first actionable insight</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" style="color: var(--text-primary)">98%</div>
+            <div class="stat-label">customer satisfaction score across all accounts</div>
+          </div>
+        </div>
+
+        <!-- Copy -->
+        <div class="trust-copy">
+          <div class="label reveal">Trusted by people teams</div>
+          <h2 class="trust-title reveal reveal-delay-1" id="trust-heading">
+            Real companies.<br />Real results.
+          </h2>
+          <p class="trust-body reveal reveal-delay-2">
+            From high-growth startups to Fortune 500s, HR and People leaders use DataPeople to move from reactive damage control to proactive workforce strategy. Connect your existing HRIS in minutes — no engineering required.
+          </p>
+
+          <div class="logos-row reveal reveal-delay-3" aria-label="Customer segments">
+            <span class="logo-chip">Tech &amp; SaaS</span>
+            <span class="logo-chip">Financial Services</span>
+            <span class="logo-chip">Healthcare</span>
+            <span class="logo-chip">Retail &amp; E-commerce</span>
+            <span class="logo-chip">Manufacturing</span>
+            <span class="logo-chip">Professional Services</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ROI CALCULATOR ──────────────────────────────────────────── -->
+  <section class="roi-calc" aria-labelledby="roi-heading">
+    <div class="container">
+      <header class="section-header">
+        <div class="label reveal">ROI Calculator</div>
+        <h2 class="section-title reveal reveal-delay-1" id="roi-heading">What does turnover cost you?</h2>
+        <p class="section-sub reveal reveal-delay-2">Enter your numbers and see how much DataPeople could save your organization.</p>
+      </header>
+
+      <div class="reveal reveal-delay-2">
+        <div class="roi-card" role="region" aria-label="ROI Calculator">
+          <div class="roi-body">
+
+            <div class="roi-inputs">
+              <div class="roi-input-group">
+                <label for="roi-employees" class="roi-input-label">
+                  Number of employees
+                  <span class="roi-input-value" id="roi-employees-val">500</span>
+                </label>
+                <input type="range" class="roi-slider" id="roi-employees"
+                  min="50" max="5000" step="50" value="500"
+                  aria-label="Number of employees" />
+              </div>
+
+              <div class="roi-input-group">
+                <label for="roi-salary" class="roi-input-label">
+                  Average annual salary
+                  <span class="roi-input-value" id="roi-salary-val">$75,000</span>
+                </label>
+                <input type="range" class="roi-slider" id="roi-salary"
+                  min="30000" max="200000" step="5000" value="75000"
+                  aria-label="Average annual salary" />
+              </div>
+
+              <div class="roi-input-group">
+                <label for="roi-turnover" class="roi-input-label">
+                  Annual turnover rate
+                  <span class="roi-input-value" id="roi-turnover-val">15%</span>
+                </label>
+                <input type="range" class="roi-slider" id="roi-turnover"
+                  min="5" max="50" step="1" value="15"
+                  aria-label="Annual turnover rate" />
+              </div>
+            </div>
+
+            <div class="roi-outputs" aria-live="polite" aria-label="Calculator results">
+              <p class="roi-output-title">Your estimated numbers</p>
+
+              <div class="roi-output-item">
+                <span class="roi-output-label">Current annual turnover cost</span>
+                <span class="roi-output-val" id="roi-cost">$5,625,000</span>
+                <span class="roi-output-sub">Based on 100% replacement cost per departure</span>
+              </div>
+
+              <div class="roi-output-item">
+                <span class="roi-output-label">Projected annual savings</span>
+                <span class="roi-output-val highlight" id="roi-savings">$2,250,000</span>
+                <span class="roi-output-sub">With DataPeople's avg. 40% turnover reduction</span>
+              </div>
+
+              <div class="roi-output-item">
+                <span class="roi-output-label">Monthly savings</span>
+                <span class="roi-output-val highlight" id="roi-monthly">$187,500</span>
+                <span class="roi-output-sub">3.2× return on investment in year one</span>
+              </div>
+
+              <div class="roi-cta">
+                <a href="#contact" class="btn-primary">
+                  Get my full ROI breakdown
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TESTIMONIAL ───────────────────────────────────────────── -->
+  <section class="testimonials" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <header class="section-header">
+        <div class="label reveal">Customer Story</div>
+        <h2 class="section-title reveal reveal-delay-1" id="testimonials-heading">What our customers say</h2>
+      </header>
+
+      <div class="testimonial-grid reveal reveal-delay-2">
+
+        <blockquote class="testimonial-card">
+          <p class="testimonial-quote">
+            "We'd been losing senior engineers at an alarming rate and assumed it was compensation. DataPeople showed us the real driver — team dynamics and manager quality. We restructured two teams and
+            <span class="testimonial-highlight">reduced voluntary turnover by 40% in the first year.</span>
+            The ROI was clear within six months."
+          </p>
+          <footer class="testimonial-meta">
+            <div class="testimonial-avatar" aria-hidden="true">SN</div>
+            <div>
+              <div class="testimonial-name">Sarah Nguyen</div>
+              <div class="testimonial-role">VP of People · Stripe</div>
+            </div>
+            <div class="testimonial-badge" aria-label="Result: 40% turnover reduction">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2 10L6 6L9 9L12 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              −40% turnover
+            </div>
+          </footer>
+        </blockquote>
+
+        <blockquote class="testimonial-card">
+          <p class="testimonial-quote">
+            "We needed to understand why our Engineering team had a 28% attrition rate. DataPeople broke it down by tenure and manager.
+            <span class="testimonial-highlight">We fixed two things and the number dropped to 11% in six months.</span>
+            We wouldn't have known where to look without it."
+          </p>
+          <footer class="testimonial-meta">
+            <div class="testimonial-avatar" aria-hidden="true">OB</div>
+            <div>
+              <div class="testimonial-name">Owen Barrett</div>
+              <div class="testimonial-role">Head of People · SteelVault Group</div>
+            </div>
+            <div class="testimonial-badge" aria-label="Result: 17 percentage point attrition drop">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2 10L6 6L9 9L12 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              −17pp attrition
+            </div>
+          </footer>
+        </blockquote>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA / FORM ────────────────────────────────────────────── -->
+  <section id="contact" aria-labelledby="form-heading">
+    <div class="container">
+
+      <header class="section-header">
+        <div class="label reveal">Get started</div>
+        <h2 class="section-title reveal reveal-delay-1" id="form-heading">
+          See DataPeople<br />in your environment
+        </h2>
+        <p class="section-sub reveal reveal-delay-2">
+          Book a 30-minute demo. We'll connect to your HRIS, show you live risk signals, and build a business case tailored to your company.
+        </p>
+      </header>
+
+      <div class="reveal reveal-delay-2">
+        <div class="form-card" role="region" aria-label="Request a demo form">
+
+          <div id="form-body">
+            <h3 class="form-title">Request a Demo</h3>
+            <p class="form-sub">No commitment. No sales pressure. Just your data, made useful.</p>
+
+            <form id="demo-form" novalidate aria-label="Demo request">
+
+              <div class="form-group">
+                <label for="name" class="form-label">Full name</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  class="form-input"
+                  placeholder="Alex Johnson"
+                  required
+                  autocomplete="name"
+                  aria-required="true"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="email" class="form-label">Work email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="form-input"
+                  placeholder="alex@company.com"
+                  required
+                  autocomplete="email"
+                  aria-required="true"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="company" class="form-label">Company</label>
+                <input
+                  type="text"
+                  id="company"
+                  name="company"
+                  class="form-input"
+                  placeholder="Acme Corp"
+                  required
+                  autocomplete="organization"
+                  aria-required="true"
+                />
+              </div>
+
+              <input type="hidden" name="headcount" id="field-headcount" value="" />
+              <input type="hidden" name="avg_salary" id="field-salary" value="" />
+              <input type="hidden" name="turnover_rate" id="field-turnover" value="" />
+              <input type="hidden" name="annual_turnover_cost" id="field-cost" value="" />
+              <input type="hidden" name="projected_annual_savings" id="field-savings" value="" />
+              <button type="submit" class="form-submit">Book My Demo</button>
+
+            </form>
+
+            <p class="form-notice">
+              By submitting you agree to our <a href="#">Privacy Policy</a>. We'll never share your data.
+            </p>
+          </div>
+
+          <!-- Success state -->
+          <div class="form-success" id="form-success" role="alert" aria-live="polite">
+            <div class="form-success-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <h3 class="form-success-title">You're on the list!</h3>
+            <p class="form-success-sub">We'll reach out within one business day to schedule your demo.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECURITY STRIP ──────────────────────────────────────────── -->
+  <div class="security-strip" role="region" aria-label="Security certifications">
+    <div class="container">
+      <div class="security-inner">
+        <span class="security-label">Enterprise-grade security</span>
+        <div class="security-badges">
+          <span class="security-badge"><span class="security-badge-dot" aria-hidden="true"></span>SOC 2 Type II</span>
+          <span class="security-badge"><span class="security-badge-dot" aria-hidden="true"></span>GDPR Compliant</span>
+          <span class="security-badge"><span class="security-badge-dot" aria-hidden="true"></span>256-bit Encryption</span>
+          <span class="security-badge"><span class="security-badge-dot" aria-hidden="true"></span>SSO / SAML</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── FOOTER ────────────────────────────────────────────────── -->
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <span class="footer-copy">&copy; 2025 DataPeople, Inc. All rights reserved.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Security</a>
+          <a href="#">Contact</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── MASCOT (Uni) ──────────────────────────────────────────── -->
+  <div class="mascot" aria-hidden="true">🦄</div>
+
+  <script>
+    // Nav scroll state
+    const nav = document.getElementById('nav');
+    const onScroll = () => {
+      nav.classList.toggle('scrolled', window.scrollY > 24);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            revealObserver.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    reveals.forEach(el => revealObserver.observe(el));
+
+    // Form submission
+    const form = document.getElementById('demo-form');
+    const formBody = document.getElementById('form-body');
+    const formSuccess = document.getElementById('form-success');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name    = form.name.value.trim();
+      const email   = form.email.value.trim();
+      const company = form.company.value.trim();
+
+      if (!name || !email || !company) {
+        // Basic validation feedback
+        [form.name, form.email, form.company].forEach(input => {
+          if (!input.value.trim()) {
+            input.style.borderColor = 'var(--rose)';
+            input.addEventListener('input', () => {
+              input.style.borderColor = '';
+            }, { once: true });
+          }
+        });
+        return;
+      }
+
+      // Stamp calculator values into hidden fields
+      const employees = +roiEmployees.value;
+      const salary    = +roiSalary.value;
+      const rate      = +roiTurnover.value;
+      const cost      = Math.round(employees * (rate / 100) * salary);
+      const savings   = Math.round(cost * 0.40);
+      document.getElementById('field-headcount').value = employees;
+      document.getElementById('field-salary').value    = '$' + salary.toLocaleString('en-US');
+      document.getElementById('field-turnover').value  = rate + '%';
+      document.getElementById('field-cost').value      = '$' + cost.toLocaleString('en-US');
+      document.getElementById('field-savings').value   = '$' + savings.toLocaleString('en-US');
+
+      const btn = form.querySelector('.form-submit');
+      btn.textContent = 'Sending…';
+      btn.disabled = true;
+
+      fetch('https://formspree.io/f/mykoybzy', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(form)
+      })
+        .then(res => {
+          if (res.ok) {
+            formBody.style.display = 'none';
+            formSuccess.style.display = 'block';
+          } else {
+            btn.textContent = 'Book My Demo';
+            btn.disabled = false;
+            alert('Something went wrong. Please try again.');
+          }
+        })
+        .catch(() => {
+          btn.textContent = 'Book My Demo';
+          btn.disabled = false;
+          alert('Something went wrong. Please try again.');
+        });
+    });
+
+    // ROI Calculator
+    const roiEmployees = document.getElementById('roi-employees');
+    const roiSalary    = document.getElementById('roi-salary');
+    const roiTurnover  = document.getElementById('roi-turnover');
+
+    function fmt(n) {
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function updateROI() {
+      const employees = +roiEmployees.value;
+      const salary    = +roiSalary.value;
+      const rate      = +roiTurnover.value / 100;
+
+      const departures     = employees * rate;
+      const annualCost     = departures * salary;
+      const annualSavings  = annualCost * 0.40;
+      const monthlySavings = annualSavings / 12;
+
+      document.getElementById('roi-employees-val').textContent = employees.toLocaleString('en-US');
+      document.getElementById('roi-salary-val').textContent    = fmt(salary);
+      document.getElementById('roi-turnover-val').textContent  = roiTurnover.value + '%';
+      document.getElementById('roi-cost').textContent          = fmt(annualCost);
+      document.getElementById('roi-savings').textContent       = fmt(annualSavings);
+      document.getElementById('roi-monthly').textContent       = fmt(monthlySavings);
+    }
+
+    roiEmployees.addEventListener('input', updateROI);
+    roiSalary.addEventListener('input', updateROI);
+    roiTurnover.addEventListener('input', updateROI);
+    updateROI();
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
